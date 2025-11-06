@@ -1,28 +1,31 @@
+<!-- make a e commerce website  -->
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Simple E-Commerce</title>
+    <title>Ecommerce</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="container">
+    <div id="root">
       <h1>Products</h1>
-      <div id="product-list">
-        <!-- Products will be dynamically added here by JavaScript -->
+      <div id="productContainer">
+        <ul id="productList"></ul>
       </div>
-
-      <h2>Shopping Cart</h2>
-      <div id="cart-items">
-        <p id="empty-cart">Your cart is empty.</p>
+      <div id="cartContainer">
+        <h1>Cart</h1>
+        <ul id="cartList"></ul>
+        <h3>
+          Total:
+          <span id="total"></span>
+        </h3>
       </div>
-      <div id="cart-total" class="hidden">
-        <p>Total: <span id="total-price">$0.00</span></p>
-        <button id="checkout-btn">Checkout</button>
+      <div>
+        <h1>Payment</h1>
+        <button id="checkout">Checkout</button>
       </div>
     </div>
-
-    <script src="script.js"></script>
   </body>
+  <script src="script.js"></script>
 </html>

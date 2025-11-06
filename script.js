@@ -1,67 +1,78 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", function () {
   const products = [
-    { id: 1, name: "Product 1", price: 29.99 },
-    { id: 2, name: "Product 2", price: 19.99 },
-    { id: 3, name: "Product 3", price: 59.999 },
+    { id: 1, name: "Product 1", price: 10 },
+    { id: 2, name: "Product 2", price: 20 },
+    { id: 3, name: "Product 3", price: 30 },
+    { id: 4, name: "Product 4", price: 40 },
+    { id: 5, name: "Product 5", price: 50 },
+    { id: 6, name: "Product 6", price: 60 },
+    { id: 7, name: "Product 7", price: 70 },
+    { id: 8, name: "Product 8", price: 80 },
+    { id: 9, name: "Product 9", price: 90 },
+    { id: 10, name: "Product 10", price: 100 },
   ];
 
   const cart = [];
 
-  const productList = document.getElementById("product-list");
-  const cartItems = document.getElementById("cart-items");
-  const emptyCartMessage = document.getElementById("empty-cart");
-  const cartTotalMessage = document.getElementById("cart-total");
-  const totalPriceDisplay = document.getElementById("total-price");
-  const checkOutBtn = document.getElementById("checkout-btn");
+  const storedCart = localStorage.getItem("cart");
+  if (storedCart) {
+    cart.push(...JSON.parse(storedCart));
+  }
+
+  const productContainer = document.getElementById("productContainer");
+  const productList = document.getElementById("productList");
+  const cartContainer = document.getElementById("cartContainer");
+  const cartList = document.getElementById("cartList");
+  const total = document.getElementById("total");
+  const checkoutButton = document.getElementById("checkout");
+  const cartTotal = document.getElementById("total");
 
   products.forEach((product) => {
-    const productDiv = document.createElement("div");
-    productDiv.classList.add("product");
-    productDiv.innerHTML = `
-    <span>${product.name} - $${product.price.toFixed(2)}</span>
-    <button data-id="${product.id}">Add to cart</button>
-    `;
-    productList.appendChild(productDiv);
+    const li = document.createElement("li");
+    li.innerHTML = `${product.name} - $${product.price}`;
+    const addBtn = document.createElement("button");
+    addBtn.innerHTML = `Add to Cart`;
+    addBtn.dataset.productId = product.id;
+    li.appendChild(addBtn);
+    productList.appendChild(li);
+    addBtn.addEventListener("click", (e) => {
+      const id = parseInt(e.target.dataset.productId);
+      addToCart(id);
+    });
   });
 
-  productList.addEventListener("click", (e) => {
-    if (e.target.tagName === "BUTTON") {
-      const productId = parseInt(e.target.getAttribute("data-id"));
-      const product = products.find((p) => p.id === productId);
-      addToCart(product);
+  function addToCart(id) {
+    const product = products.find((p) => p.id === id);
+    if (product) {
+      cart.push(product);
+      // console.log(product);
+
+      updateCartDisplay();
+      localStorage.setItem("cart", JSON.stringify(cart));
     }
-  });
-
-  function addToCart(product) {
-    cart.push(product);
-    renderCart();
   }
-
-  function renderCart() {
-    cartItems.innerText = "";
-    let totalPrice = 0;
-
+  function updateCartDisplay() {
+    cartList.innerHTML = "";
+    cart.forEach((product) => {
+      const li = document.createElement("li");
+      li.textContent = `${product.name} - $${product.price}`;
+      cartList.appendChild(li);
+      console.log(cartList);
+    });
+    const totalPrice = cart.reduce((sum, product) => sum + product.price, 0);
+    total.textContent = `Total: $${totalPrice}`;
+    checkoutButton.disabled = cart.length === 0;
+  }
+  checkoutButton.addEventListener("click", () => {
     if (cart.length > 0) {
-      emptyCartMessage.classList.add("hidden");
-      cartTotalMessage.classList.remove("hidden");
-      cart.forEach((item, index) => {
-        totalPrice += item.price;
-        const cartItem = document.createElement("div");
-        cartItem.innerHTML = `
-        ${item.name} - $${item.price.toFixed(2)}
-        `;
-        cartItems.appendChild(cartItem);
-        totalPriceDisplay.textContent = `${totalPrice.toFixed(2)}`;
-      });
-    } else {
-      emptyCartMessage.classList.remove("hidden");
-      totalPriceDisplay.textContent = `$0.00`;
+      alert(
+        `Thank you for your purchase! Total amount: $${cart.reduce(
+          (sum, p) => sum + p.price,
+          0
+        )}`
+      );
+      cart.length = 0; // Clear cart
+      updateCartDisplay();
     }
-  }
-
-  checkOutBtn.addEventListener("click", () => {
-    cart.length = 0;
-    alert("Checkout successfully");
-    renderCart();
   });
 });
